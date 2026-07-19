@@ -1,0 +1,9 @@
+{
+  "appId": "com.zeustechnologies.chronos",
+  "appName": "Chronos Calendar",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#07090c"
+  }
+}

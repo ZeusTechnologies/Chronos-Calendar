@@ -1,0 +1,21 @@
+{
+  "name": "chronos-calendar",
+  "version": "1.0.0",
+  "description": "Chronos Calendar by Zeus Technologies.",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/copy-web-assets.js",
+    "package:web": "npm run build && node scripts/package-web.js",
+    "sync:android": "npm run build && npx cap sync android",
+    "build:android": "npm run sync:android && cd android && gradlew.bat assembleDebug",
+    "ship": "node scripts/ship.js",
+    "open:android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.4",
+    "@capacitor/core": "^7.4.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.4"
+  }
+}

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chronos Calendar</title>
+    <meta
+      name="description"
+      content="Chronos Calendar is a focused planning workspace for days, weeks, and months."
+    />
+    <meta name="theme-color" content="#78dd39" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Chronos navigation">
+        <a class="brand" href="#calendar" aria-label="Chronos Calendar home">
+          <img src="Chronos logo a.png" alt="Chronos Calendar" />
+        </a>
+        <p class="brand-credit">App by Zeus Technologies</p>
+
+        <button class="primary-action" id="newEventButton" type="button">
+          <span class="button-icon" aria-hidden="true">+</span>
+          New event
+        </button>
+
+        <a class="download-action" id="androidDownloadLink" href="downloads/chronos-calendar-android.apk" download hidden>
+          <span aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+            </svg>
+          </span>
+          <span>
+            <strong>Download Android app</strong>
+            <small>APK for direct install</small>
+          </span>
+        </a>
+
+        <section class="sidebar-section" aria-labelledby="miniMonthTitle">
+          <div class="section-row">
+            <h2 id="miniMonthTitle">June 2026</h2>
+            <button class="icon-button" id="todayButton" type="button" title="Go to today">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 3v3M17 3v3M4.5 9h15M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
+              </svg>
+            </button>
+          </div>
+          <div class="mini-calendar" id="miniCalendar" aria-label="Mini month calendar"></div>
+        </section>
+
+        <section class="sidebar-section" aria-labelledby="calendarFiltersTitle">
+          <div class="section-row">
+            <h2 id="calendarFiltersTitle">Calendars</h2>
+          </div>
+          <div class="calendar-filters" id="calendarFilters"></div>
+        </section>
+      </aside>
+
+      <main class="workspace" id="calendar">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Chronos workspace by Zeus Technologies</p>
+            <h1 id="currentRange">June 2026</h1>
+          </div>
+          <div class="toolbar" aria-label="Calendar controls">
+            <button class="icon-button" id="previousButton" type="button" title="Previous">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <button class="ghost-button" id="jumpTodayButton" type="button">Today</button>
+            <button class="icon-button" id="nextButton" type="button" title="Next">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+            <div class="segmented-control" aria-label="Calendar view">
+              <button class="view-button" type="button" data-view="hour">Hour</button>
+              <button class="view-button" type="button" data-view="day">Day</button>
+              <button class="view-button" type="button" data-view="week">Week</button>
+              <button class="view-button is-active" type="button" data-view="month">Month</button>
+              <button class="view-button" type="button" data-view="year">Year</button>
+              <button class="view-button" type="button" data-view="fiveyear">5 Years</button>
+              <button class="view-button custom-years-button" id="customYearsButton" type="button" data-view="customyears">
+                Custom Years +
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <section class="calendar-surface" aria-label="Calendar">
+          <div class="calendar-header" id="weekdayHeader"></div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </section>
+      </main>
+
+      <aside class="inspector" aria-label="Selected day details">
+        <section class="focus-panel">
+          <p class="eyebrow">Selected</p>
+          <h2 id="selectedDateTitle">Today</h2>
+          <p id="selectedDateMeta">0 events</p>
+        </section>
+
+        <section class="inspector-section" aria-labelledby="selectedAgendaTitle">
+          <div class="section-row">
+            <h2 id="selectedAgendaTitle">Agenda</h2>
+            <button class="icon-button" id="addForSelectedButton" type="button" title="Add event">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          </div>
+          <div class="agenda-list" id="selectedAgenda"></div>
+        </section>
+
+        <section class="inspector-section" aria-labelledby="upNextTitle">
+          <h2 id="upNextTitle">Up next</h2>
+          <div class="timeline-list" id="upNextList"></div>
+        </section>
+      </aside>
+    </div>
+
+    <dialog class="event-dialog" id="eventDialog" aria-labelledby="eventDialogTitle">
+      <form method="dialog" class="event-form" id="eventForm">
+        <header class="dialog-header">
+          <div>
+            <p class="eyebrow">Schedule</p>
+            <h2 id="eventDialogTitle">New event</h2>
+          </div>
+          <button class="icon-button" id="closeDialogButton" value="cancel" type="button" title="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </header>
+
+        <input id="eventId" type="hidden" />
+
+        <label>
+          Title
+          <input id="eventTitle" name="title" required autocomplete="off" placeholder="Design review" />
+        </label>
+
+        <div class="form-grid">
+          <label>
+            Date
+            <input id="eventDate" name="date" required type="date" />
+          </label>
+          <label>
+            Calendar
+            <select id="eventCalendar" name="calendar"></select>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            Starts
+            <input id="eventStart" name="start" required type="time" />
+          </label>
+          <label>
+            Ends
+            <input id="eventEnd" name="end" required type="time" />
+          </label>
+        </div>
+
+        <label>
+          Notes
+          <textarea id="eventNotes" name="notes" rows="4" placeholder="Add context or location"></textarea>
+        </label>
+
+        <footer class="dialog-actions">
+          <button class="danger-button" id="deleteEventButton" type="button">Delete</button>
+          <div>
+            <button class="ghost-button" id="cancelEventButton" type="button">Cancel</button>
+            <button class="primary-action compact" type="submit">Save event</button>
+          </div>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="event-dialog" id="customYearsDialog" aria-labelledby="customYearsDialogTitle">
+      <form method="dialog" class="event-form compact-form" id="customYearsForm">
+        <header class="dialog-header">
+          <div>
+            <p class="eyebrow">Range</p>
+            <h2 id="customYearsDialogTitle">Custom years</h2>
+          </div>
+          <button class="icon-button" id="closeCustomYearsButton" value="cancel" type="button" title="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="form-grid">
+          <label>
+            Start year
+            <input id="customStartYear" name="startYear" required type="number" min="1900" max="2200" />
+          </label>
+          <label>
+            Years
+            <input id="customYearCount" name="yearCount" required type="number" min="1" max="25" />
+          </label>
+        </div>
+
+        <footer class="dialog-actions">
+          <span></span>
+          <div>
+            <button class="ghost-button" id="cancelCustomYearsButton" type="button">Cancel</button>
+            <button class="primary-action compact" type="submit">Show years</button>
+          </div>
+        </footer>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+    <script>
+      const androidDownloadLink = document.getElementById("androidDownloadLink");
+
+      if (androidDownloadLink && window.location.protocol !== "file:") {
+        fetch(androidDownloadLink.href, { method: "HEAD", cache: "no-store" })
+          .then((response) => {
+            if (response.ok) {
+              androidDownloadLink.hidden = false;
+            }
+          })
+          .catch(() => {});
+      }
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("service-worker.js");
+        });
+      }
+    </script>
+  </body>
+</html>

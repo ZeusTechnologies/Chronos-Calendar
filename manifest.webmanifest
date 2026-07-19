@@ -1,0 +1,29 @@
+{
+  "name": "Chronos Calendar",
+  "short_name": "Chronos",
+  "description": "A focused calendar workspace for planning days, weeks, and months.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07090c",
+  "theme_color": "#78dd39",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "Chronos logo a.png",
+      "sizes": "691x554",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
