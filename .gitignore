@@ -1,0 +1,14 @@
+node_modules/
+www/
+dist/
+android/
+.gradle-cache/
+.playwright-cli/
+output/
+.vercel/
+.env*
+!.env.example
+*.tgz
+
+
+.vercel

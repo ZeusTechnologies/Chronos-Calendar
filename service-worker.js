@@ -1,4 +1,4 @@
-const CACHE_NAME = "chronos-calendar-v2";
+const CACHE_NAME = "chronos-calendar-v3";
 
 const APP_SHELL = [
   "./",
@@ -41,15 +41,35 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      return (
-        cachedResponse ||
-        fetch(event.request).then((response) => {
-          const responseCopy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseCopy));
+    (async () => {
+      if (event.request.mode === "navigate") {
+        try {
+          const response = await fetch(event.request);
+          const cache = await caches.open(CACHE_NAME);
+          cache.put("index.html", response.clone());
           return response;
-        })
-      );
-    }),
+        } catch {
+          return (await caches.match("index.html")) || (await caches.match("./"));
+        }
+      }
+
+      try {
+        const response = await fetch(event.request);
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put(event.request, response.clone());
+        }
+        return response;
+      } catch {
+        return caches.match(event.request);
+      }
+    })(),
+  );
+});
+
+self.addEventListener("sync", (event) => {
+  if (event.tag !== "chronos-refresh-shell") return;
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)),
   );
 });

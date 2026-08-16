@@ -58,7 +58,16 @@ const elements = {
   customYearsForm: document.querySelector("#customYearsForm"),
   customStartYear: document.querySelector("#customStartYear"),
   customYearCount: document.querySelector("#customYearCount"),
+  sidebar: document.querySelector("#appSidebar"),
+  inspector: document.querySelector("#appInspector"),
+  drawerBackdrop: document.querySelector("#drawerBackdrop"),
+  navigationButton: document.querySelector("#openNavigationButton"),
+  agendaButton: document.querySelector("#openAgendaButton"),
+  installButton: document.querySelector("#installAppButton"),
+  connectionStatus: document.querySelector("#connectionStatus"),
 };
+
+let deferredInstallPrompt = null;
 
 document.querySelector("#newEventButton").addEventListener("click", () => openEventDialog());
 document.querySelector("#addForSelectedButton").addEventListener("click", () => openEventDialog({ date: selectedDate }));
@@ -77,6 +86,28 @@ elements.customYearsForm.addEventListener("submit", applyCustomYears);
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && elements.eventDialog.open) closeDialog();
   if (event.key === "Escape" && elements.customYearsDialog.open) closeCustomYearsDialog();
+  if (event.key === "Escape") closeDrawers();
+});
+
+elements.navigationButton.addEventListener("click", () => toggleDrawer("navigation"));
+elements.agendaButton.addEventListener("click", () => toggleDrawer("agenda"));
+elements.drawerBackdrop.addEventListener("click", closeDrawers);
+elements.installButton.addEventListener("click", installApp);
+window.addEventListener("online", updateConnectionStatus);
+window.addEventListener("offline", updateConnectionStatus);
+window.addEventListener("storage", (event) => {
+  if (event.key === storageKey) events = loadEvents();
+  if (event.key === filtersKey) activeCalendars = loadFilters();
+  if (event.key === storageKey || event.key === filtersKey) render();
+});
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  elements.installButton.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  elements.installButton.hidden = true;
 });
 
 document.querySelectorAll(".view-button").forEach((button) => {
@@ -87,6 +118,42 @@ document.querySelectorAll(".view-button").forEach((button) => {
 });
 
 render();
+updateConnectionStatus();
+
+function toggleDrawer(drawer) {
+  const openNavigation = drawer === "navigation" && !elements.sidebar.classList.contains("is-open");
+  const openAgenda = drawer === "agenda" && !elements.inspector.classList.contains("is-open");
+  closeDrawers();
+  elements.sidebar.classList.toggle("is-open", openNavigation);
+  elements.inspector.classList.toggle("is-open", openAgenda);
+  elements.navigationButton.setAttribute("aria-expanded", String(openNavigation));
+  elements.agendaButton.setAttribute("aria-expanded", String(openAgenda));
+  elements.drawerBackdrop.hidden = !(openNavigation || openAgenda);
+  document.body.classList.toggle("has-open-drawer", openNavigation || openAgenda);
+}
+
+function closeDrawers() {
+  elements.sidebar.classList.remove("is-open");
+  elements.inspector.classList.remove("is-open");
+  elements.navigationButton.setAttribute("aria-expanded", "false");
+  elements.agendaButton.setAttribute("aria-expanded", "false");
+  elements.drawerBackdrop.hidden = true;
+  document.body.classList.remove("has-open-drawer");
+}
+
+async function installApp() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  elements.installButton.hidden = true;
+}
+
+function updateConnectionStatus() {
+  const offline = !navigator.onLine;
+  elements.connectionStatus.textContent = offline ? "Offline — changes stay on this device" : "Ready offline";
+  elements.connectionStatus.classList.toggle("is-offline", offline);
+}
 
 function render() {
   renderFilters();

@@ -2,21 +2,38 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Chronos Calendar</title>
     <meta
       name="description"
       content="Chronos Calendar is a focused planning workspace for days, weeks, and months."
     />
     <meta name="theme-color" content="#78dd39" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Chronos" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="assets/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <header class="mobile-appbar">
+      <button class="icon-button" id="openNavigationButton" type="button" aria-label="Open navigation" aria-controls="appSidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <a class="mobile-brand" href="#calendar" aria-label="Chronos Calendar home">
+        <img src="assets/icons/icon-192.png" alt="" />
+        <span>Chronos</span>
+      </a>
+      <button class="icon-button" id="openAgendaButton" type="button" aria-label="Open agenda" aria-controls="appInspector" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4.5 9h15M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" /></svg>
+      </button>
+    </header>
+    <button class="drawer-backdrop" id="drawerBackdrop" type="button" aria-label="Close open panel" hidden></button>
     <div class="app-shell">
-      <aside class="sidebar" aria-label="Chronos navigation">
+      <aside class="sidebar" id="appSidebar" aria-label="Chronos navigation">
         <a class="brand" href="#calendar" aria-label="Chronos Calendar home">
           <img src="Chronos logo a.png" alt="Chronos Calendar" />
         </a>
@@ -26,6 +43,12 @@
           <span class="button-icon" aria-hidden="true">+</span>
           New event
         </button>
+
+        <button class="install-action" id="installAppButton" type="button" hidden>
+          <span aria-hidden="true">↓</span>
+          Install Chronos
+        </button>
+        <p class="connection-status" id="connectionStatus" role="status" aria-live="polite"></p>
 
         <a class="download-action" id="androidDownloadLink" href="downloads/chronos-calendar-android.apk" download hidden>
           <span aria-hidden="true">
@@ -97,7 +120,7 @@
         </section>
       </main>
 
-      <aside class="inspector" aria-label="Selected day details">
+      <aside class="inspector" id="appInspector" aria-label="Selected day details">
         <section class="focus-panel">
           <p class="eyebrow">Selected</p>
           <h2 id="selectedDateTitle">Today</h2>
@@ -218,21 +241,15 @@
 
     <script src="app.js"></script>
     <script>
-      const androidDownloadLink = document.getElementById("androidDownloadLink");
-
-      if (androidDownloadLink && window.location.protocol !== "file:") {
-        fetch(androidDownloadLink.href, { method: "HEAD", cache: "no-store" })
-          .then((response) => {
-            if (response.ok) {
-              androidDownloadLink.hidden = false;
-            }
-          })
-          .catch(() => {});
-      }
-
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("service-worker.js");
+          navigator.serviceWorker.register("service-worker.js").then(() =>
+            navigator.serviceWorker.ready.then((registration) => {
+              if ("sync" in registration) {
+                registration.sync.register("chronos-refresh-shell").catch(() => {});
+              }
+            }),
+          );
         });
       }
     </script>

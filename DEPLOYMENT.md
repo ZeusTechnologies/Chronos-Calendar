@@ -1,5 +1,37 @@
 # Chronos Calendar Shipping
 
+## Vercel
+
+The repository includes `vercel.json` with the production build configuration:
+
+- Install command: `npm install`
+- Build command: `npm run build`
+- Output directory: `www`
+- Framework preset: Other / static site
+
+No environment variables are required for the current local-first calendar. Event data is stored on-device and synchronized between open tabs. Do not add secrets to client-side variables.
+
+Deploy a preview:
+
+```bash
+npx vercel deploy -y
+```
+
+After validating the preview, deploy production:
+
+```bash
+npx vercel deploy --prod -y
+```
+
+Attach a custom domain after replacing the example with the domain you own:
+
+```bash
+npx vercel domains add calendar.example.com
+npx vercel alias set <production-deployment-url> calendar.example.com
+```
+
+Configure any future server-side sync credentials in Vercel Project Settings → Environment Variables for Production, Preview, and Development. Cross-device synchronization requires an authenticated API and database; it is intentionally not represented as a public browser secret.
+
 ## Web site package
 
 Run:
