@@ -11,6 +11,7 @@ const files = [
   "service-worker.js",
   "Chronos logo a.png",
   path.join("assets", "icons", "icon-192.png"),
+  path.join("assets", "icons", "icon-180.png"),
   path.join("assets", "icons", "icon-512.png"),
 ];
 

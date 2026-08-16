@@ -1,4 +1,4 @@
-const CACHE_NAME = "chronos-calendar-v3";
+const CACHE_NAME = "chronos-calendar-v4";
 
 const APP_SHELL = [
   "./",
@@ -8,6 +8,7 @@ const APP_SHELL = [
   "manifest.webmanifest",
   "Chronos logo a.png",
   "assets/icons/icon-192.png",
+  "assets/icons/icon-180.png",
   "assets/icons/icon-512.png",
 ];
 
